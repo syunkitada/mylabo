@@ -6,18 +6,22 @@
 
 1. [qemu-kvm.md](./qemu-kvm.md) — QEMU、KVM、CPU仮想化の関係
 2. [libvirt-qemu.md](./libvirt-qemu.md) — libvirtがQEMUを管理する仕組み
-3. [virtio.md](./virtio.md) — ゲストとホスト間の仮想デバイス通信
-4. [nova-neutron-libvirt-qemu.md](./nova-neutron-libvirt-qemu.md) — Nova、Neutron、libvirt、QEMUの接続
-5. [dhcp-metadata-agent.md](./dhcp-metadata-agent.md) — DHCPとインスタンスメタデータの経路
+3. [live-migration-libvirt-qemu.md](./live-migration-libvirt-qemu.md) — libvirt/QEMUがVMの状態を移す仕組み
+4. [virtio.md](./virtio.md) — ゲストとホスト間の仮想デバイス通信
+5. [nova-neutron-libvirt-qemu.md](./nova-neutron-libvirt-qemu.md) — Nova、Neutron、libvirt、QEMUの接続
+6. [live-migration-openstack.md](./live-migration-openstack.md) — Novaがライブマイグレーションを調整する仕組み
+7. [dhcp-metadata-agent.md](./dhcp-metadata-agent.md) — DHCPとインスタンスメタデータの経路
 
 ## Index
 
 | パス | 役割 |
 | --- | --- |
 | [qemu-kvm.md](./qemu-kvm.md) | QEMUのシステムエミュレーションとKVMアクセラレーション |
-| [virtio.md](./virtio.md) | virtioデバイス、virtqueue、ホスト側バックエンド |
 | [libvirt-qemu.md](./libvirt-qemu.md) | libvirtの管理範囲とQEMUプロセスの関係 |
+| [live-migration-libvirt-qemu.md](./live-migration-libvirt-qemu.md) | libvirt/QEMUの移行フェーズ、pre-copy、post-copy |
+| [virtio.md](./virtio.md) | virtioデバイス、virtqueue、ホスト側バックエンド |
 | [nova-neutron-libvirt-qemu.md](./nova-neutron-libvirt-qemu.md) | Computeホストでのインスタンス作成とネットワーク接続 |
+| [live-migration-openstack.md](./live-migration-openstack.md) | Nova、Neutron、Placementが連携するライブマイグレーション |
 | [dhcp-metadata-agent.md](./dhcp-metadata-agent.md) | Neutron DHCP agentとmetadata agentの処理 |
 
 ## このリポジトリでの前提
