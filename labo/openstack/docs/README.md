@@ -7,6 +7,7 @@
 1. [overview.md](./overview.md) — OpenStackの役割と主要サービス
 2. [architecture.md](./architecture.md) — API、サービス間通信、共有コンポーネント
 3. [request-flow.md](./request-flow.md) — 仮想マシン作成時の処理の流れ
+4. [hv/README.md](./hv/README.md) — HV視点で見る仮想化とOpenStackのホスト側構成
 
 ## Index
 
@@ -15,5 +16,6 @@
 | [overview.md](./overview.md) | OpenStackと主要サービスの概要 |
 | [architecture.md](./architecture.md) | サービス間の関係と共通基盤 |
 | [request-flow.md](./request-flow.md) | Novaでサーバーを作成する際の処理概要 |
+| [hv/](./hv/) | QEMU/KVM、virtio、libvirt、Neutron agentなどホスト側の仕組み。詳細は[hv/README.md](./hv/README.md)を参照してください。 |
 
 概念や処理の説明は、OpenStackのリリースによって変わり得る箇所を明記します。設定値やコマンドを扱う場合は、対象リリースも記録してください。
