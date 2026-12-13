@@ -6,10 +6,8 @@
 | --- | --- |
 | [2024.2/](2024.2/) | 詳細は[2024.2/README.md](2024.2/README.md)を参照してください。 |
 | [2025.2/](2025.2/) | 詳細は[2025.2/README.md](2025.2/README.md)を参照してください。 |
-| [archives/](archives/) | 関連する設定・実装をまとめています。 |
-| [auth/](auth/) | 詳細は[auth/README.md](auth/README.md)を参照してください。 |
-| [nova/](nova/) | 関連する設定・実装をまとめています。 |
-| [troubleshooting.md](troubleshooting.md) | ドキュメントです。 |
+| [_archives/](_archives/) | 過去の残存ファイルを保管しています。現行の説明や作業では参照しません。 |
+| [docs/](docs/) | OpenStackの全体像や構成、処理の流れを説明します。詳細は[docs/README.md](docs/README.md)を参照してください。 |
 
 ## Note
 
