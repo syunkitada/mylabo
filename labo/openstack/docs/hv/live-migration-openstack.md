@@ -75,9 +75,30 @@ Block migrationはRAM転送に加えてディスクコピーを行います。�
 
 ライブマイグレーションは、故障したCompute hostからゲストを復旧する仕組みではありません。通常は送信元が稼働している間に、保守や負荷分散のためインスタンスを移します。停止を伴うcold migrationや、故障したhost上のインスタンスを別hostで復旧するevacuationとは目的と処理が異なります。
 
+## Novaのlibvirt移行設定
+
+Nova管理下のインスタンスでは、管理者が`virsh migrate`のフラグを直接渡すのではなく、各Computeの`nova.conf`にある`[libvirt]`設定で移行動作を調整します。Novaのlibvirt driverが設定に応じた移行処理を実行します。
+
+| 設定 | 説明 |
+| --- | --- |
+| `live_migration_bandwidth` | 移行に使う帯域の上限です。`0`ならhypervisorが決めます。 |
+| `live_migration_downtime`、`live_migration_downtime_steps`、`live_migration_downtime_delay` | 最終切り替え時に許容する停止時間と、pre-copy中に停止時間を段階的に調整する設定です。 |
+| `live_migration_completion_timeout`、`live_migration_timeout_action` | 移行完了を待つtimeoutと、timeout後にabortするかforce-completeするかを指定します。timeoutは転送するRAMとdiskの量に応じて計算され、既定のactionは`abort`です。force-complete時はpost-copyの許可状況に応じて動作が変わります。 |
+| `live_migration_permit_auto_converge` | 収束が遅い移行で、ゲストCPUを絞るauto-convergeを許可します。 |
+| `live_migration_permit_post_copy` | 移行先でゲストを先に再開するpost-copyを許可します。post-copy中にホスト間通信が失われると、ゲストの再起動が必要になる場合があります。 |
+| `live_migration_parallel_connections` | QEMUとの並列転送接続数です。既定値は`1`です。 |
+| `live_migration_with_native_tls`、`live_migration_scheme` | QEMU-native TLSを有効にし、schemeを`tls`にします。Compute間で証明書などのTLS環境を事前設定します。 |
+| `live_migration_inbound_addr` | 移行先ホストで移行streamを受け取るアドレスを指定します。 |
+
+2026.2のNovaでは、auto-convergeとpost-copyは既定で無効、帯域上限`0`はhypervisor任せ、並列接続数は`1`です。post-copyと`live_migration_parallel_connections`を併用する場合は、QEMU 10.1.0以降が必要です。`live_migration_tunnelled`は非推奨で、性能負荷やblock migrationとの制約があります。暗号化には、TLS環境を設定した上でnative TLSを使う方法が推奨されています。Novaの設定値やQEMUとの組み合わせ条件は、リリースごとの[Configuration Options](https://docs.openstack.org/nova/2026.2/configuration/config.html)で確認してください。
+
+Novaが管理しているserverを独立に`virsh migrate`すると、Novaのserver host、Placement allocation、Neutron port bindingと実際の配置が食い違うことがあります。移行操作はNova APIまたはOpenStack CLIから行ってください。
+
 ## このリポジトリでの状態
 
 このリポジトリの[2026.2環境](../../2026.2/README.md)は、コンテナ1台で構築するall-in-oneです。[Nova compute設定](../../2026.2/opt/nova/nova-compute.conf)は`compute_driver = libvirt.LibvirtDriver`と`virt_type = qemu`を指定し、[setup-compute.sh](../../2026.2/opt/scripts/setup-compute.sh)は`nova-compute`を1つ起動します。この構成には別の移行先Compute hostがなく、共有ストレージやCompute間のmigration networkも設定していないため、そのままではライブマイグレーションを実行できません。
+
+また、このリポジトリでは上記の`live_migration_*`設定を明示していないため、Nova 2026.2の既定値が使われます。
 
 Nova 2026.2のFeature Support MatrixではLibvirt QEMU (x86)のhost間ライブマイグレーションが対応機能に含まれます。実行には、Novaの対応だけでなく、前述の複数Compute host、互換性、ストレージ、networkの条件を満たす必要があります。
 
@@ -87,6 +108,7 @@ Nova 2026.2のFeature Support MatrixではLibvirt QEMU (x86)のhost間ライブ�
 - [Nova 2026.2: Live-migrate instances](https://docs.openstack.org/nova/2026.2/admin/live-migration-usage.html)
 - [Nova 2026.2: Feature Support Matrix](https://docs.openstack.org/nova/2026.2/user/support-matrix.html)
 - [Nova 2026.2: Configuration options](https://docs.openstack.org/nova/2026.2/configuration/config.html)
+- [Nova 2026.2: Secure live migration with QEMU-native TLS](https://docs.openstack.org/nova/2026.2/admin/secure-live-migration-with-qemu-native-tls.html)
 - [Neutron 2026.2: ML2 live migration](https://docs.openstack.org/neutron/2026.2/contributor/internals/live_migration.html)
 - [Nova・Neutronとlibvirt・QEMUの関係](./nova-neutron-libvirt-qemu.md)
 - [libvirt/QEMU視点のライブマイグレーション](./live-migration-libvirt-qemu.md)
