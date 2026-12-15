@@ -93,6 +93,34 @@ CPUのMMUは通常のメモリーアクセス時にこの変換を行い、変�
 
 QEMUはゲストRAMの領域をホストプロセスのメモリーとして用意し、KVMのメモリースロットに「このGPA範囲をこのホストプロセスの仮想アドレス（HVA）へ対応させる」という登録を行います。QEMUがそのメモリーへアクセスするときはホストOSのページテーブルがHVAを物理メモリーへ変換し、ゲストCPUがアクセスするときはKVMが設定するEPT/NPTがGPAをホスト物理アドレスへ変換します。ゲストから見える「物理メモリー」はホストの物理アドレスそのものではありません。
 
+### ゲストRAMを支えるホストページ
+
+EPT/NPTがアドレスを変換する仕組みとは別に、ホストがQEMUのゲストRAMをどの大きさのページで支えるかを選べます。x86 Linuxの基本ページは通常4 KiBです。ここでいう「ネイティブページ」は、この基本ページを指す説明上の呼び方です。QEMU/libvirt/Novaに共通する選択肢名として`native`があるわけではありません。ストレージの非同期I/O設定`io=native`とも別の話です。
+
+| 方式 | 仕組み | 特徴と注意点 |
+| --- | --- | --- |
+| 通常ページ（base page。文脈によって「native」と呼ぶ場合がある） | 明示的にHugeTLBを指定せず、ホストの基本ページでゲストRAMを支える | 割り当てが細かく、一般用途で扱いやすい。大きなメモリーを頻繁に参照する負荷では、TLBやページテーブルの負荷が増えることがある。ホストのTHP設定が有効なら、対象メモリーが後からTHP化される場合がある |
+| THP（Transparent Huge Pages） | Linuxカーネルが対象メモリーを見つけ、基本ページを大きなページへまとめたり、必要に応じて分割したりする | 事前予約なしに使えるが、確保はbest effortで、連続領域がなければ通常ページになる。カーネルの方針やメモリー状況で結果が変わり、ページの昇格・圧縮が遅延に影響する場合がある |
+| HugeTLB / HugePages | ホストで決まったサイズの巨大ページを予約し、QEMU/libvirtに明示して使わせる | 2 MiBや1 GiBなどのページを事前に用意でき、割り当てを予測しやすい。予約分は通常ページ用に使えず、未使用分も他用途に回らない。NUMA nodeごとの確保量とゲスト配置を合わせる必要がある |
+
+THPはホストカーネルが透過的に行う最適化で、QEMUに「このVMはHugeTLBで確保する」と指定する設定とは異なります。HugeTLBはホスト側で必要なページを確保してから使うため、起動時に必要量が不足するとインスタンスを起動できないことがあります。どちらも大きなページでTLB負荷を下げることがありますが、THPは可用性をカーネル任せにし、HugeTLBは確保量を管理者が計画するという違いがあります。
+
+これはホスト側のゲストRAM backing の話です。ゲストOSがゲスト内で4 KiBページとHugePagesのどちらを使うかは別に決めます。ゲストが4 KiBページを使っていても、ホスト側でHugeTLBを使ってゲストRAMを支えられます。逆に、ホストのTHP化だけで、ゲストOS内のアプリケーションがHugePagesを使うようになるわけではありません。
+
+QEMU/libvirtにはページサイズとは別に、RAM backing の種類もあります。たとえば通常のanonymous memory、file-backed memory、`memfd`などです。これはRAMをどのようにホストプロセスや外部プロセスと共有するかの選択です。QEMUではfile backendをHugeTLB filesystemに置いたり、memfd backendでhugetlbを指定したりできるため、QEMUの低レベル設定ではbackingの種類とページサイズは別の軸として考えます。
+
+ただし、Novaの`[libvirt] file_backed_memory`機能はHugePagesと併用できません。これはNovaがfile-backed memory用にインスタンスRAMをファイルへ割り当てる機能についての制約です。QEMU単体でfile backendとHugeTLBを組み合わせられることから、Novaでも任意の組み合わせが使えるとは限りません。
+
+OpenStack Novaのlibvirt/KVM driverでは、flavor extra specの`hw:mem_page_size`でホスト側のページサイズを要求します。
+
+| 値 | 意味 |
+| --- | --- |
+| `small` | HugeTLBを明示せず、小さいページを使う。ホストTHPの動作を止める指定ではない |
+| `large`またはサイズ指定 | 利用可能なHugeTLB page sizeを要求する。例: `2MB`、`1GB` |
+| `any` | HugeTLBを使うかどうかをCompute driverに任せる |
+
+NovaのHugePages機能はlibvirt/KVM向けです。Novaでページサイズを要求するとインスタンスにNUMA topologyが構成され、`NUMATopologyFilter`の有効化も必要になります。ホスト側に予約するHugeTLBのサイズとNUMA配置を、インスタンスの配置に合わせます。このリポジトリの設定は`virt_type = qemu`で、ページサイズ要求を指定していません。この設定ではNovaのHugePages機能による要求はなく、THPの有無はホストカーネルの設定に依存します。
+
 このアドレス変換と、IOMMUによるデバイスDMAのアドレス変換は別です。通常のvCPUによるメモリーアクセスにはEPT/NPTが使われ、デバイスがメモリーへDMAする場合にはVT-d/AMD-Viが関係します。デバイスパススルーやデバイスのDMA構成では、この違いが重要です。
 
 ## ディスクI/O
@@ -223,6 +251,7 @@ OpenStack Novaのlibvirt driverでは、`[libvirt] virt_type = kvm`がKVMを使�
 - [Intel: 64 and IA-32 Architectures Software Developer Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
 - [AMD: AMD64 Architecture Programmer's Manual, Volume 2: System Programming](https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/programmer-references/24593.pdf)
 - [Linux Kernel: KVM for x86 systems](https://docs.kernel.org/virt/kvm/x86/index.html)
+- [Linux Kernel: Transparent Hugepage Support](https://docs.kernel.org/admin-guide/mm/transhuge.html)
 - [Linux KVM API](https://docs.kernel.org/virt/kvm/api.html)
 - [QEMU: VirtIO Devices](https://www.qemu.org/docs/master/system/devices/virtio/index.html)
 - [QEMU: VirtIO GPU](https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html)
@@ -231,7 +260,11 @@ OpenStack Novaのlibvirt driverでは、`[libvirt] virt_type = kvm`がKVMを使�
 - [libvirt: Host device management](https://www.libvirt.org/drvnodedev.html)
 - [libvirt: Domain XML format](https://www.libvirt.org/formatdomain.html)
 - [QEMU: Block device options](https://www.qemu.org/docs/master/system/invocation.html#block-device-options)
+- [QEMU: Memory backend options](https://www.qemu.org/docs/master/system/invocation.html#generic-object-creation)
 - [QEMU: Disk cache options](https://www.qemu.org/docs/master/system/qemu-manpage.html)
+- [Nova 2026.2: Huge pages](https://docs.openstack.org/nova/2026.2/admin/huge-pages.html)
+- [Nova 2026.2: File-backed memory](https://docs.openstack.org/nova/2026.2/admin/file-backed-memory.html)
+- [Nova 2026.2: `hw:mem_page_size`](https://docs.openstack.org/nova/2026.2/configuration/extra-specs.html#hw-mem-page-size)
 - [virtioの仕組み](./virtio.md)
 - [Nova・Neutronとlibvirt・QEMUの関係](./nova-neutron-libvirt-qemu.md)
 - [Nova 2026.2: Networking with Neutron](https://docs.openstack.org/nova/2026.2/admin/networking.html)
