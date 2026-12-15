@@ -10,7 +10,8 @@
 4. [virtio.md](./virtio.md) — ゲストとホスト間の仮想デバイス通信
 5. [nova-neutron-libvirt-qemu.md](./nova-neutron-libvirt-qemu.md) — Nova、Neutron、libvirt、QEMUの接続
 6. [live-migration-openstack.md](./live-migration-openstack.md) — Novaがライブマイグレーションを調整する仕組み
-7. [dhcp-metadata-agent.md](./dhcp-metadata-agent.md) — DHCPとインスタンスメタデータの経路
+7. [cold-migration-resize-openstack.md](./cold-migration-resize-openstack.md) — Novaのコールドマイグレーションとリサイズ
+8. [dhcp-metadata-agent.md](./dhcp-metadata-agent.md) — DHCPとインスタンスメタデータの経路
 
 ## Index
 
@@ -22,6 +23,7 @@
 | [virtio.md](./virtio.md) | virtioデバイス、virtqueue、ホスト側バックエンド |
 | [nova-neutron-libvirt-qemu.md](./nova-neutron-libvirt-qemu.md) | Computeホストでのインスタンス作成とネットワーク接続 |
 | [live-migration-openstack.md](./live-migration-openstack.md) | Nova、Neutron、Placementが連携するライブマイグレーション |
+| [cold-migration-resize-openstack.md](./cold-migration-resize-openstack.md) | Nova視点のコールドマイグレーション、リサイズ、confirm/revert |
 | [dhcp-metadata-agent.md](./dhcp-metadata-agent.md) | Neutron DHCP agentとmetadata agentの処理 |
 
 ## このリポジトリでの前提

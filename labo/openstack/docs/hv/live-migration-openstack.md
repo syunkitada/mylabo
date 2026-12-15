@@ -73,7 +73,7 @@ Block migrationはRAM転送に加えてディスクコピーを行います。�
 
 ライブマイグレーション中もゲストは多くの時間稼働しますが、最終切り替え時には短時間停止します。メモリー更新が多く転送が追いつかなければ完了までの時間が長くなり、Novaのtimeout設定によって中止またはforce-completeの対象になります。auto-convergeはゲストCPUを遅くして転送を収束させる方法です。post-copyは移行先でゲストを先に再開しますが、送信元との通信を失うとゲストの継続が難しくなります。
 
-ライブマイグレーションは、故障したCompute hostからゲストを復旧する仕組みではありません。通常は送信元が稼働している間に、保守や負荷分散のためインスタンスを移します。停止を伴うcold migrationや、故障したhost上のインスタンスを別hostで復旧するevacuationとは目的と処理が異なります。
+ライブマイグレーションは、故障したCompute hostからゲストを復旧する仕組みではありません。通常は送信元が稼働している間に、保守や負荷分散のためインスタンスを移します。停止を伴うcold migrationや、故障したhost上のインスタンスを別hostで復旧するevacuationとは目的と処理が異なります。cold migrationとresizeの流れは[Novaのコールドマイグレーションとリサイズ](./cold-migration-resize-openstack.md)を参照してください。
 
 ## Novaのlibvirt移行設定
 
