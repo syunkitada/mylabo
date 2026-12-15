@@ -1,7 +1,8 @@
-all:
-	@make setup
+.PHONY: all setup sync clean
 
-setup:
+all: setup
+
+setup: sync
 	sudo docker compose up -d
 	sudo modprobe openvswitch
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-db.sh
@@ -15,6 +16,9 @@ setup:
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-nova.sh
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-openstack-data.sh
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-compute.sh
+
+sync:
+	mygit sync
 
 clean:
 	rm -rf .venv

@@ -4,6 +4,12 @@ source /opt/openstack/envrc
 
 SERVICE_NAME="keystone"
 VENV_DIR=${VENV_DIR:-"/opt/${SERVICE_NAME}"}
+REPO_DIR="/opt/osrepos/openstack_keystone"
+
+if [[ ! -d "${REPO_DIR}/.git" ]]; then
+	echo "Missing ${REPO_DIR}; run 'mygit sync' from 2026.2 first." >&2
+	exit 1
+fi
 
 useradd "${SERVICE_NAME}" || echo "ignore because the user already exists"
 
@@ -11,21 +17,13 @@ python3.12 -m venv --system-site-packages "${VENV_DIR}"
 export PATH="${VENV_DIR}/bin:${PATH}"
 pip install -U pip
 
-mkdir -p "$VENV_DIR/src"
 mkdir -p "/etc/${SERVICE_NAME}"
 mkdir -p "/var/log/${SERVICE_NAME}"
 
-cd "$VENV_DIR/src"
-if test -e keystone; then
-	cd keystone
-	git pull
-else
-	git clone -b "${OS_VERSION}" https://github.com/openstack/keystone.git
-	cd keystone
-fi
+cd "${REPO_DIR}"
 
 pip install . \
-	-c "/opt/oscommon/src/requirements/upper-constraints.txt" \
+	-c "/opt/osrepos/openstack_requirements/upper-constraints.txt" \
 	-r requirements.txt \
 	-r /opt/openstack/keystone/requirements.txt
 
