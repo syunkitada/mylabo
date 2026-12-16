@@ -37,7 +37,15 @@ systemctl status neutron-dhcp-agent ||
 		--config-file /etc/neutron/plugins/ml2/dhcp_agent.ini
 systemctl restart neutron-dhcp-agent
 
-DHCP_AGENT_ID=$(openstack network agent list --agent-type dhcp -f value -c ID | head -n 1)
+DHCP_AGENT_ID=""
+for attempt in $(seq 1 30); do
+	DHCP_AGENT_ID=$(openstack network agent list --agent-type dhcp -f value -c ID | head -n 1)
+	if [[ -n "${DHCP_AGENT_ID}" ]]; then
+		break
+	fi
+	sleep 1
+done
+
 if [[ -z "${DHCP_AGENT_ID}" ]]; then
 	echo "No Neutron DHCP agent is available." >&2
 	exit 1
