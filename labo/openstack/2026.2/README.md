@@ -36,7 +36,7 @@ openstack service list
 | --- | --- |
 | [.gitignore](.gitignore) | ローカルの仮想環境とmygitのclone先をGit管理対象外にします。 |
 | [Dockerfile](Dockerfile) | Rocky Linux 9ベースのコンテナイメージを定義します。 |
-| [Makefile](Makefile) | mygit同期、Docker Compose起動、OpenStack各サービスとホストからVMへの経路のセットアップ順を定義します。 |
+| [Makefile](Makefile) | mygit同期、Docker Compose起動、OpenStack各サービスとホストからVMへの経路の設定/解除を定義します。 |
 | [docker-compose.yml](docker-compose.yml) | OpenStack all-in-oneコンテナを定義します。 |
 | [mygit.yaml](mygit.yaml) | OpenStackサービスと共通requirementsのリポジトリ、対象ブランチを定義します。 |
 | [mygit.lock.yaml](mygit.lock.yaml) | 各リポジトリの取得commitを固定します。 |

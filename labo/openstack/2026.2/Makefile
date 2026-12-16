@@ -29,4 +29,9 @@ sync:
 
 clean:
 	rm -rf .venv
+	@container_ip=$$(sudo docker inspect --format='{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' openstack-2026-2 2>/dev/null || true); \
+	current_route=$$(ip route show 192.168.0.0/24); \
+	if [ -n "$$container_ip" ] && printf '%s\n' "$$current_route" | grep -Fq "via $$container_ip "; then \
+		sudo ip route del 192.168.0.0/24 via "$$container_ip"; \
+	fi
 	sudo docker compose down --rmi all --volumes --remove-orphans
