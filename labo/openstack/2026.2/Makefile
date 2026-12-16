@@ -16,6 +16,13 @@ setup: sync
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-nova.sh
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-openstack-data.sh
 	sudo docker exec -i openstack-2026-2 /opt/openstack/scripts/setup-compute.sh
+	@container_ip=$$(sudo docker inspect --format='{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' openstack-2026-2); \
+	current_route=$$(ip route show 192.168.0.0/24); \
+	case "$$current_route" in \
+		*"via $$container_ip"*) ;; \
+		"") sudo ip route add 192.168.0.0/24 via "$$container_ip" ;; \
+		*) echo "Route conflict for 192.168.0.0/24: $$current_route" >&2; exit 1 ;; \
+	esac
 
 sync:
 	mygit sync
