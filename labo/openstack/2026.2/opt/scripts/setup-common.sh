@@ -10,6 +10,10 @@ if [[ ! -d "${REPO_DIR}/.git" ]]; then
 	exit 1
 fi
 
+if ! git config --global --get-all safe.directory | grep -Fqx '/opt/osrepos/*'; then
+	git config --global --add safe.directory '/opt/osrepos/*'
+fi
+
 python3.12 -m venv --system-site-packages "${VENV_DIR}"
 export PATH="${VENV_DIR}/bin:${PATH}"
 pip install -U pip

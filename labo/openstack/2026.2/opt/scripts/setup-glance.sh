@@ -19,6 +19,7 @@ pip install -U pip
 
 mkdir -p "/etc/${SERVICE_NAME}"
 mkdir -p "/var/log/${SERVICE_NAME}"
+install -d -o "${SERVICE_NAME}" -g "${SERVICE_NAME}" -m 0750 "/var/lib/${SERVICE_NAME}/images"
 
 cd "${REPO_DIR}"
 
@@ -34,9 +35,13 @@ cp /opt/openstack/glance/glance-api.conf /etc/glance/glance-api.conf
 
 systemctl reset-failed glance-api || echo 'ignored'
 systemctl status glance-api || systemd-run \
-	--unit glance-api \
-    -- \
-	/opt/glance/bin/glance-api --config-file /etc/glance/glance-api.conf
+	--unit=glance-api \
+	--service-type=notify \
+	--property=KillSignal=SIGQUIT \
+	--uid=glance \
+	--gid=glance \
+	-- \
+	uwsgi --ini /opt/openstack/glance/uwsgi.ini
 systemctl restart glance-api
 
 service_list=$(openstack service list -f value -c 'Type')

@@ -29,7 +29,7 @@ pip install . \
 	-r requirements.txt \
 	-r /opt/openstack/neutron/requirements.txt
 
-cp etc/api-paste.ini /etc/neutron/
+cp etc/neutron/api-paste.ini /etc/neutron/
 
 cp /opt/openstack/neutron/rootwrap.conf /etc/neutron/rootwrap.conf
 cp /opt/openstack/neutron/neutron.conf /etc/neutron/neutron.conf
