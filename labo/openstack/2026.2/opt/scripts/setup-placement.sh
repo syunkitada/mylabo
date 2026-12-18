@@ -45,7 +45,7 @@ systemctl restart placement-api
 service_list=$(openstack service list -f value -c 'Type')
 if ! echo "$service_list" | grep -q placement; then
 	openstack service create --name placement --description "OpenStack placement" placement
-	openstack endpoint create --region region1 placement public http://localhost:8778
-	openstack endpoint create --region region1 placement internal http://localhost:8778
-	openstack endpoint create --region region1 placement admin http://localhost:8778
+	openstack endpoint create --region region1 placement public http://openstack-allinone:8778
+	openstack endpoint create --region region1 placement internal http://openstack-allinone:8778
+	openstack endpoint create --region region1 placement admin http://openstack-allinone:8778
 fi

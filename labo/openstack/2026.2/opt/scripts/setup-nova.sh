@@ -65,7 +65,7 @@ systemctl restart nova-conductor
 service_list=$(openstack service list -f value -c 'Type')
 if ! echo "$service_list" | grep -q compute; then
 	openstack service create --name nova --description "OpenStack Compute" compute
-	openstack endpoint create --region region1 compute public http://localhost:8774/v2.1
-	openstack endpoint create --region region1 compute internal http://localhost:8774/v2.1
-	openstack endpoint create --region region1 compute admin http://localhost:8774/v2.1
+	openstack endpoint create --region region1 compute public http://openstack-allinone:8774/v2.1
+	openstack endpoint create --region region1 compute internal http://openstack-allinone:8774/v2.1
+	openstack endpoint create --region region1 compute admin http://openstack-allinone:8774/v2.1
 fi

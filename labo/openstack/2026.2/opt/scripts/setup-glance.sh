@@ -47,7 +47,7 @@ systemctl restart glance-api
 service_list=$(openstack service list -f value -c 'Type')
 if ! echo "$service_list" | grep -q image; then
 	openstack service create --name glance --description "OpenStack Image" image
-	openstack endpoint create --region region1 image public http://localhost:9292
-	openstack endpoint create --region region1 image internal http://localhost:9292
-	openstack endpoint create --region region1 image admin http://localhost:9292
+	openstack endpoint create --region region1 image public http://openstack-allinone:9292
+	openstack endpoint create --region region1 image internal http://openstack-allinone:9292
+	openstack endpoint create --region region1 image admin http://openstack-allinone:9292
 fi

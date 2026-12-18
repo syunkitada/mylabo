@@ -29,3 +29,8 @@ repositories:
   revision: stable/2026.2
   path: _repos/openstack_nova
   commit: 9aad107b7cfa742e205acfa500ea07bfb6305efc
+- name: openstack_cinder
+  url: https://github.com/openstack/cinder.git
+  revision: stable/2026.2
+  path: _repos/openstack_cinder
+  commit: b871a89bb4d4088e2ec2d68c2120d6e725f785ed

@@ -39,9 +39,9 @@ cp /opt/openstack/keystone/keystone.conf /etc/keystone/keystone.conf
 
 /opt/keystone/bin/keystone-manage \
 	bootstrap --bootstrap-password "adminpass" \
-	--bootstrap-admin-url "http://localhost:5000/v3/" \
-	--bootstrap-internal-url "http://localhost:5000/v3/" \
-	--bootstrap-public-url "http://localhost:5000/v3/" \
+	--bootstrap-admin-url "http://openstack-allinone:5000/v3/" \
+	--bootstrap-internal-url "http://openstack-allinone:5000/v3/" \
+	--bootstrap-public-url "http://openstack-allinone:5000/v3/" \
 	--bootstrap-region-id "region1"
 
 systemctl reset-failed keystone-public || echo 'ignored'

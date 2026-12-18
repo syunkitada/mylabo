@@ -64,7 +64,7 @@ systemctl restart neutron-rpc-server
 service_list=$(openstack service list -f value -c 'Type')
 if ! echo "$service_list" | grep -q network; then
 	openstack service create --name neutron --description "OpenStack Network" network
-	openstack endpoint create --region region1 network public http://localhost:9696
-	openstack endpoint create --region region1 network internal http://localhost:9696
-	openstack endpoint create --region region1 network admin http://localhost:9696
+	openstack endpoint create --region region1 network public http://openstack-allinone:9696
+	openstack endpoint create --region region1 network internal http://openstack-allinone:9696
+	openstack endpoint create --region region1 network admin http://openstack-allinone:9696
 fi

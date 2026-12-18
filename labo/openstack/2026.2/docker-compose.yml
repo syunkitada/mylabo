@@ -12,3 +12,21 @@ services:
       - "./_repos:/opt/osrepos:rw"
     privileged: true
     cgroup_parent: docker.slice
+
+  openstack-hv2:
+    container_name: openstack-2026-2-hv2
+    hostname: openstack-hv2
+    profiles:
+      - hv2
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - "./opt:/opt/openstack:ro"
+      - "./_repos:/opt/osrepos:ro"
+      - "openstack-hv2-instances:/var/lib/nova/instances"
+    privileged: true
+    cgroup_parent: docker.slice
+
+volumes:
+  openstack-hv2-instances:

@@ -11,3 +11,5 @@ repositories:
     revision: stable/2026.2
   - url: https://github.com/openstack/nova.git
     revision: stable/2026.2
+  - url: https://github.com/openstack/cinder.git
+    revision: stable/2026.2

@@ -9,6 +9,7 @@
 | [adminrc](adminrc) | 管理者用OpenStack CLI環境設定です。 |
 | [envrc](envrc) | OpenStackリリースブランチとCLI認証先を設定します。 |
 | [common/](common/) | 共通Pythonパッケージ一覧です。詳細は[common/README.md](common/README.md)を参照してください。 |
+| [cinder/](cinder/) | Cinder NFSバックエンド設定です。詳細は[cinder/README.md](cinder/README.md)を参照してください。 |
 | [glance/](glance/) | Glance設定です。詳細は[glance/README.md](glance/README.md)を参照してください。 |
 | [keystone/](keystone/) | Keystone設定です。詳細は[keystone/README.md](keystone/README.md)を参照してください。 |
 | [neutron/](neutron/) | Neutron設定です。詳細は[neutron/README.md](neutron/README.md)を参照してください。 |
