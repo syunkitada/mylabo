@@ -1,6 +1,12 @@
 # Placement
 
-Placementは、コンピュートホストなどが提供する資源の在庫と、要求に対する資源の割り当てをAPIで管理するOpenStackサービスです。このページではPlacementの役割と、このリポジトリの2026.2構成をまとめます。
+Placementは、コンピュートホストなどが提供する資源の在庫と、要求に対する資源の割り当てをAPIで管理するOpenStackサービスです。このページではPlacementの役割と、このリポジトリの2026.2構成をまとめます。resource provider、inventory、allocationとNovaとの連携は[アーキテクチャ](./architecture.md)を参照してください。
+
+## Index
+
+| Path | Description |
+| --- | --- |
+| [architecture.md](./architecture.md) | Placement API、resource provider、inventory、allocation、Novaとの連携、および2026.2構成を説明します。 |
 
 ## サービスの役割
 
@@ -10,7 +16,7 @@ Novaとの連携を含む処理の概略は[サーバー作成の流れ](../requ
 
 ## このリポジトリの2026.2構成
 
-Placement APIはプライマリの`openstack-2026-2`コンテナ内で動作します。[`setup-placement.sh`](../../2026.2/opt/scripts/setup-placement.sh)がソースをインストールしてPlacement用DBを同期し、uWSGIでAPIを起動します。Keystoneのserviceカタログには`placement`として登録し、リージョン`region1`のpublic、internal、adminエンドポイントを`http://openstack-allinone:8778`に設定します。
+Placement APIはプライマリの`openstack-2026-2`コンテナ内で動作します。[`setup-placement.sh`](../../2026.2/opt/scripts/setup-placement.sh)がソースをインストールしてPlacement用DBを同期し、uWSGIでAPIを起動します。Keystoneのserviceカタログに`placement`が未登録なら、serviceとリージョン`region1`のpublic、internal、adminエンドポイント（`http://openstack-allinone:8778`）を登録します。
 
 [`placement.conf`](../../2026.2/opt/placement/placement.conf)ではKeystoneによるAPI認証、Placement専用データベース、Memcachedを設定しています。Nova側にもPlacement接続用の認証設定があります。NovaのAPI・scheduler・conductorと同じコントロールプレーンコンテナで運用しますが、Placementは独自のAPIプロセスとデータベースを持ちます。
 
