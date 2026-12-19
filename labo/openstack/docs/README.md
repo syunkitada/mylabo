@@ -16,6 +16,12 @@
 | [overview.md](./overview.md) | OpenStackと主要サービスの概要 |
 | [architecture.md](./architecture.md) | サービス間の関係と共通基盤 |
 | [request-flow.md](./request-flow.md) | Novaでサーバーを作成する際の処理概要 |
+| [keystone/](./keystone/) | Keystoneの役割とこのリポジトリでの構成。詳細は[README.md](./keystone/README.md)を参照してください。 |
+| [glance/](./glance/) | Glanceの役割とこのリポジトリでの構成。詳細は[README.md](./glance/README.md)を参照してください。 |
+| [cinder/](./cinder/) | Cinderの役割とこのリポジトリでの構成。詳細は[README.md](./cinder/README.md)を参照してください。 |
+| [nova/](./nova/) | Novaの役割とこのリポジトリでの構成。詳細は[README.md](./nova/README.md)を参照してください。 |
+| [neutron/](./neutron/) | Neutronの役割とこのリポジトリでの構成。詳細は[README.md](./neutron/README.md)を参照してください。 |
+| [placement/](./placement/) | Placementの役割とこのリポジトリでの構成。詳細は[README.md](./placement/README.md)を参照してください。 |
 | [hv/](./hv/) | QEMU/KVM、virtio、libvirt、Neutron agentなどホスト側の仕組み。詳細は[hv/README.md](./hv/README.md)を参照してください。 |
 
 概念や処理の説明は、OpenStackのリリースによって変わり得る箇所を明記します。設定値やコマンドを扱う場合は、対象リリースも記録してください。
