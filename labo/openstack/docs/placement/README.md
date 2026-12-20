@@ -1,12 +1,13 @@
 # Placement
 
-Placementは、コンピュートホストなどが提供する資源の在庫と、要求に対する資源の割り当てをAPIで管理するOpenStackサービスです。このページではPlacementの役割と、このリポジトリの2026.2構成をまとめます。resource provider、inventory、allocationとNovaとの連携は[アーキテクチャ](./architecture.md)を参照してください。
+Placementは、コンピュートホストなどが提供する資源の在庫と、要求に対する資源の割り当てをAPIで管理するOpenStackサービスです。このページではPlacementの役割と、このリポジトリの2026.2構成をまとめます。Novaとの連携全体は[アーキテクチャ](./architecture.md)、管理対象のデータと配置処理で使うAPIは[データモデルとAPI](./data-model-api.md)を参照してください。
 
 ## Index
 
 | Path | Description |
 | --- | --- |
 | [architecture.md](./architecture.md) | Placement API、resource provider、inventory、allocation、Novaとの連携、および2026.2構成を説明します。 |
+| [data-model-api.md](./data-model-api.md) | Placementが管理するデータと、Novaの配置処理でよく使われるAPIを説明します。 |
 
 ## サービスの役割
 

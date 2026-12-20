@@ -2,6 +2,8 @@
 
 Placementは、OpenStack環境で利用可能な資源の所在・容量と、利用者への割り当てを管理するREST APIです。Nova SchedulerはPlacementから候補を取得し、選んだホストの資源を確保します。Placement自身はホストを選択したり、インスタンスを起動したりしません。[Placement overview](https://docs.openstack.org/placement/2026.2/)
 
+Placementが管理する各データと、候補検索・allocation更新で使われる主なAPIについては[データモデルとAPI](./data-model-api.md)を参照してください。
+
 ## 論理構成
 
 | 要素 | 役割 |
