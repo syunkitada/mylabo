@@ -2,7 +2,7 @@
 
 Placementは、OpenStack環境で利用可能な資源の所在・容量と、利用者への割り当てを管理するREST APIです。Nova SchedulerはPlacementから候補を取得し、選んだホストの資源を確保します。Placement自身はホストを選択したり、インスタンスを起動したりしません。[Placement overview](https://docs.openstack.org/placement/2026.2/)
 
-Placementが管理する各データと、候補検索・allocation更新で使われる主なAPIについては[データモデルとAPI](./data-model-api.md)を参照してください。
+Placementが管理する各データと、候補検索・allocation更新で使われる主なAPIについては[データモデルとAPI](./data-model-api.md)を参照してください。Nova Schedulerが候補を使って配置先を決める手順は[Novaのスケジューリング](../nova/scheduling.md)にまとめています。
 
 ## 論理構成
 
@@ -35,8 +35,8 @@ flowchart LR
 
 1. Nova ComputeのResourceTrackerはvirt driverなどからホストの資源情報を取得し、provider、inventory、traitをPlacementへ報告します。Placementは報告された状態をDBで管理します。[Nova provider tree updates](https://docs.openstack.org/nova/2026.2/reference/update-provider-tree.html)
 2. Nova Schedulerはインスタンス要求に必要なCPU、メモリー、ディスクなどをresource requestとしてPlacementへ送り、allocation candidatesを取得します。Traitやaggregateなどの条件も候補検索に使われます。
-3. Placementは各providerの容量と既存allocationを照合し、要求を満たす候補とallocation requestを返します。Schedulerはその候補にNovaのfilterやweigherも適用し、配置先を決めます。
-4. Nova Schedulerは選んだ配置先の資源をconsumerのallocationとしてPlacementに確保します。その後、Nova ConductorがComputeへインスタンス構築を依頼し、インスタンスの作成・操作はNova Computeとvirt driverが担います。詳細は[Placement Usage](https://docs.openstack.org/placement/2026.2/user/)と[Compute schedulers](https://docs.openstack.org/nova/2026.2/admin/scheduling.html)を参照してください。
+3. Placementは各providerの容量と既存allocationを照合し、要求を満たす候補とallocation requestを返します。Nova SchedulerはNova側の条件を評価して配置先を選びます。Novaのfilterとweigherを含む判断手順は[Novaのスケジューリング](../nova/scheduling.md)を参照してください。
+4. Nova Schedulerは選んだ配置先の資源をconsumerのallocationとしてPlacementに確保します。その後、Nova ConductorがComputeへインスタンス構築を依頼し、インスタンスの作成・操作はNova Computeとvirt driverが担います。Placement APIの詳細は[データモデルとAPI](./data-model-api.md)を参照してください。
 5. インスタンスの状態変化に応じてNova SchedulerやConductorがallocationを更新・解放し、Placementは後続の候補検索で使える資源量を示します。
 
 Placementの世代番号（generation）はproviderやconsumerの更新競合を検知するための仕組みです。古い状態を前提にした書き込みを拒否できるため、複数のNova処理が同じ資源情報を同時更新する場合の整合性を守ります。詳細は[Placement API reference](https://docs.openstack.org/api-ref/placement/)を参照してください。図は新規配置の主要な関係を示し、Nova内部のRPC transportは省略しています。resize、migration、共有資源などでは、関係するproviderやallocationの扱いが追加されます。
@@ -58,6 +58,7 @@ PlacementはNovaとは別のAPIサービスと専用DBを持ちますが、API�
 - [Nova provider tree updates（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/reference/update-provider-tree.html)
 - [Placement Usage（Placement 2026.2）](https://docs.openstack.org/placement/2026.2/user/)
 - [Compute schedulers（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/admin/scheduling.html)
+- [Novaのスケジューリング](../nova/scheduling.md)
 - [Placement API reference](https://docs.openstack.org/api-ref/placement/)
 - [Placementの設定README](./README.md)
 - [Placement設定](../../2026.2/opt/placement/placement.conf)

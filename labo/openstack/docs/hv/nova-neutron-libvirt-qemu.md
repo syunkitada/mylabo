@@ -50,14 +50,13 @@ flowchart LR
 ## このリポジトリの構成
 
 - [Nova compute設定](../../2026.2/opt/nova/nova-compute.conf)は`compute_driver = libvirt.LibvirtDriver`、`virt_type = qemu`です。現在の定義ではQEMUの`qemu` domainを選びます。
-- [ML2設定](../../2026.2/opt/neutron/ml2_conf.ini)は`mechanism_drivers = openvswitch`と`type_drivers = local`を指定します。
+- [ML2設定](../../2026.2/opt/neutron/ml2_conf.ini)は`type_drivers = local,vxlan`、`tenant_network_types = vxlan`、`mechanism_drivers = openvswitch,l2population`、`extension_drivers = port_security`を指定します。[Open vSwitch agent設定](../../2026.2/opt/neutron/openvswitch_agent.ini)は`local_ip`、VXLAN、`l2_population`、ARP responderを設定し、セットアップスクリプトが`__HV_IP__`を各HVのアドレスへ置き換えます。
 - [setup-compute.sh](../../2026.2/opt/scripts/setup-compute.sh)は、同じコンテナで`neutron-openvswitch-agent`と`nova-compute`を起動します。
-- [Open vSwitch agent設定](../../2026.2/opt/neutron/openvswitch_agent.ini)は空です。明示したbridge mappingなどはなく、Neutronの既定値で動作します。
 
 ## 参考資料
 
 - [Nova 2026.2: Hypervisors](https://docs.openstack.org/nova/2026.2/admin/configuration/hypervisors.html)
 - [Neutron 2026.2: Compute node with Open vSwitch](https://docs.openstack.org/neutron/2026.2/install/compute-install-option2-rdo.html)
-- [os-vif: Open vSwitch plugin](https://docs.openstack.org/os-vif/latest/user/plugins/ovs.html)
+- [os-vif 2026.2: Open vSwitch plugin](https://docs.openstack.org/os-vif/2026.2/user/plugins/ovs.html)
 - [libvirt: QEMU/KVM hypervisor driver](https://libvirt.org/drvqemu.html)
 - [virtioの仕組み](./virtio.md)

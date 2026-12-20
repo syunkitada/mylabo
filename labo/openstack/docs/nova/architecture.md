@@ -7,7 +7,7 @@ Novaは、仮想マシンの作成、配置、状態管理、ライフサイク�
 | 要素 | 役割 |
 | --- | --- |
 | Compute API (`nova-api`) | REST APIで利用者やサービスからの要求を受け取り、認証コンテキスト、Policy、API入力を確認して処理を開始します。 |
-| `nova-scheduler` | Placementから資源候補を取得し、要求に合うコンピュートホストを選びます。Placementの候補にNova独自のfilterやweigherを適用し、資源割り当ても確保します。 |
+| `nova-scheduler` | Placementから資源候補を取得し、Novaのfilterやweigherを使って配置先を選び、資源割り当てを確保します。判断手順は[スケジューリング](./scheduling.md)を参照してください。 |
 | `nova-conductor` | APIレベルとcell内の処理を調整し、computeへの要求を仲介します。Compute nodeがNova databaseへ直接アクセスしないよう、DBアクセスも仲介します。 |
 | `nova-compute` | 各コンピュートホストでRPC要求を受け、virt driverを通じてハイパーバイザー上にVMを作成・操作します。 |
 | Cells v2 / database | API databaseはクラウド全体の追跡情報とcell mappingを保持し、cell databaseはそのcellに属するインスタンスなどの主要な状態を保持します。Cell0は配置できなかったインスタンスを記録し、稼働可能なcompute hostは通常のcellに登録します。 |
@@ -44,7 +44,7 @@ flowchart LR
 主要な役割の関係は次のとおりです。
 
 1. 利用者はKeystoneで認証し、Compute APIのendpointへサーバー作成要求を送ります。Nova APIはトークン、Policy、要求内容を確認し、API databaseに要求の追跡情報を記録します。
-2. `nova-conductor`が構築処理を調整し、`nova-scheduler`へ配置を依頼します。SchedulerはPlacementへ資源候補を照会し、Novaのfilterやweigherで候補を選んで資源allocationを確保します。[Compute scheduling](https://docs.openstack.org/nova/2026.2/admin/scheduling.html)
+2. `nova-conductor`が構築処理を調整し、`nova-scheduler`へ配置を依頼します。SchedulerはPlacementへ資源候補を照会し、Novaのfilterやweigherで候補を選んで資源allocationを確保します。詳しい判断手順は[スケジューリング](./scheduling.md)を参照してください。
 3. 選ばれたcellの`nova-compute`がRPC要求を受け取り、Neutronから必要なportを準備し、Glanceからイメージを取得して、virt driverでVMを起動します。Cinder volumeを指定した場合は、NovaがCinderのattachmentと接続情報の取得を調整し、compute hostからvolumeをVMへ接続します。
 4. ComputeとconductorがCell databaseなどの状態を更新し、APIは`BUILD`などの進行状態を返します。処理の完了後、利用者の状態照会には`ACTIVE`などの結果が返ります。
 
@@ -75,6 +75,7 @@ NovaのRPCにはRabbitMQの`/nova` virtual hostを使います。SchedulerはKey
 - [Nova System Architecture（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/admin/architecture.html)
 - [Cells v2（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/admin/cells.html)
 - [Compute scheduling（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/admin/scheduling.html)
+- [Novaのスケジューリング](./scheduling.md)
 - [Using WSGI with Nova（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/admin/wsgi.html)
 - [Novaの設定README](./README.md)
 - [Placementの役割](../placement/README.md)

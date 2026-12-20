@@ -43,7 +43,7 @@ sequenceDiagram
 
 1. CLIはKeystoneで認証し、Nova APIのエンドポイントを取得します。
 2. Nova APIは要求とトークンを検証し、Nova conductorへサーバー作成処理を依頼します。APIは作成要求を受け付けると、構築完了を待たずにBUILD状態のサーバー情報を返します。
-3. Nova conductorはNova schedulerへ配置先の選択を依頼します。schedulerはPlacementの資源情報などを使って配置先を選びます。
+3. Nova conductorはNova schedulerへ配置先の選択を依頼します。schedulerはPlacementの資源情報などを使って配置先を選びます。候補の絞り込み・順位付け・確保の詳細は[Novaのスケジューリング](./nova/scheduling.md)を参照してください。
 4. Nova conductorが選ばれたNova computeへ構築を依頼し、computeがNeutronやGlanceなどと連携して仮想マシンを構築します。
 5. 構築状態が更新された後、利用者はAPIへの照会でACTIVEなどの現在状態を確認できます。
 

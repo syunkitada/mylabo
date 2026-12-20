@@ -51,7 +51,7 @@ Routerがないisolated networkでは、DHCP agentの`enable_isolated_metadata`�
 
 ## このリポジトリでの状態
 
-2026.2の[DHCP agent設定](../../2026.2/opt/neutron/dhcp_agent.ini)と[metadata agent設定](../../2026.2/opt/neutron/metadata_agent.ini)は空です。[setup-compute.sh](../../2026.2/opt/scripts/setup-compute.sh)は両ファイルをコピーしますが、`neutron-dhcp-agent`と`neutron-metadata-agent`を起動していません。したがって、この2つのagentの仕組みはOpenStack一般の構成説明であり、現在の2026.2セットアップスクリプトが実際に有効化している機能とは区別してください。
+2026.2の[DHCP agent設定](../../2026.2/opt/neutron/dhcp_agent.ini)ではOVS interface driverとDnsmasq driverを指定し、[setup-compute.sh](../../2026.2/opt/scripts/setup-compute.sh)が`neutron-dhcp-agent`を起動します。このDHCP agentがNeutron構成でアドレスを配布します。[metadata agent設定](../../2026.2/opt/neutron/metadata_agent.ini)は空で、`neutron-metadata-agent`も起動しません。そのため、このページのDHCP agentの説明は2026.2構成にも当てはまり、metadata agentの説明はOpenStack一般の構成例です。
 
 また、OVN backendではmetadata proxyの実装が`neutron-ovn-metadata-agent`や`neutron-ovn-agent`のmetadata extensionになる場合があります。ここでは、このリポジトリのML2設定に近いOpen vSwitch agent方式を中心に説明しました。
 

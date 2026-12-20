@@ -1,6 +1,6 @@
 # Placement Data Model and APIs
 
-Placement が管理するのは、資源を提供する場所、その容量、要求元ごとの割り当てです。Nova Scheduler はこの情報を使って配置候補を探し、選んだ候補の資源を allocation として記録します。このページではデータの関係と、Nova の配置処理でよく使われる API を説明します。サービスの構成と全体フローは[アーキテクチャ](./architecture.md)を参照してください。
+Placement が管理するのは、資源を提供する場所、その容量、要求元ごとの割り当てです。このページではデータの関係と、Nova などのサービスが使う Placement API を説明します。Nova Schedulerの候補選択、filter・weigher、allocation確保の流れは[Novaのスケジューリング](../nova/scheduling.md)、サービスの構成は[アーキテクチャ](./architecture.md)を参照してください。
 
 ## Placement が管理するデータ
 
@@ -144,9 +144,11 @@ Placement はインスタンスのイメージ、flavor、電源状態など、N
 | `DELETE /allocations/{consumer_uuid}` | consumer の allocation の削除 | consumer の確保を解放する |
 | `POST /allocations` | 複数 consumer の allocation をまとめて変更 | migration などで複数 consumer の allocation を一括かつ原子的に切り替える |
 
+Allocation が作成・更新されると、その数量は provider の使用量に反映され、後続の候補検索で考慮されます。インスタンス削除や移動などで確保が不要になったときは、Nova が allocation を更新または削除します。Migration のように旧・新 consumer の割り当てを一緒に切り替える処理では、複数 consumer を扱う `POST /allocations` が利用できます。
+
 ## Nova プロセス別の API 利用
 
-通常のサーバー配置では、`nova-compute` が provider の資源情報を報告し、`nova-scheduler` が候補検索と allocation の確保を担当します。移行などの管理処理では `nova-conductor` も allocation API を呼びます。
+通常のサーバー配置では、`nova-compute` が provider の資源情報を報告し、`nova-scheduler` が候補検索と allocation の確保を担当します。移行などの管理処理では `nova-conductor` も allocation API を呼びます。配置先を決めるNova側のロジックは[Novaのスケジューリング](../nova/scheduling.md)にまとめています。
 
 ### nova-compute
 
@@ -211,9 +213,7 @@ nova-compute が Placement に同期する代表的なデータは次のとお�
 
 ### nova-scheduler
 
-Scheduler は conductor から flavor、image、サーバーグループなどを含む request spec を受け取り、必要資源・trait・aggregate の条件に変換します。Placement に `GET /allocation_candidates` を問い合わせて資源条件を満たす候補を得たあと、Nova の filter と weigher で候補を絞り、順位付けします。Placement は「資源が収まる候補」を探し、Nova Scheduler が Nova 固有のポリシーも使って配置先を決めます。
-
-最終候補に対応する `allocation_request` を `PUT /allocations/{instance_uuid}` に渡し、選択した provider の資源を確保します。競合などで claim に失敗したら次の候補を試します。Scheduler は選択 host と同じ cell にある代替候補も conductor に返し、選択 host での build が失敗した際に conductor が代替 host を試せるようにします。
+Scheduler は `GET /allocation_candidates` で候補を検索し、選んだ候補に対応する allocation を更新します。filter・weigherによる判断と代替hostの扱いは[Novaのスケジューリング](../nova/scheduling.md)を参照してください。
 
 ### nova-conductor
 
@@ -229,54 +229,6 @@ Migration など、移動処理に伴う allocation の更新を行います。
 
 このほか、OpenStack CLI、`nova-manage`、Neutron なども管理・ネットワーク資源の登録や allocation の操作で Placement API を利用します。したがって、Placement API の利用主体は Nova のこれらのプロセスだけではありません。
 
-## Allocation candidates から確保まで
-
-例として、ローカルディスクから起動する flavor が `2 VCPU`、`4096 MB` のメモリー、`20 GB` のディスクを要求し、image metadata が AVX2 対応を必要としているケースを考えます。Scheduler は次の条件で Placement に候補を問い合わせます。
-
-```http
-GET /allocation_candidates?resources=VCPU:2,MEMORY_MB:4096,DISK_GB:20&required=HW_CPU_X86_AVX2
-```
-
-条件に合う provider の例を示します。`compute-03` はメモリーが不足するため Placement から候補として返りません。
-
-| Host | Placement 上の空き資源 | AVX2 trait | 候補 |
-| --- | --- | --- | --- |
-| `compute-01` | 8 VCPU、12 GiB、80 GB | あり | 候補になる |
-| `compute-02` | 4 VCPU、6 GiB、50 GB | あり | 候補になる |
-| `compute-03` | 8 VCPU、2 GiB、80 GB | あり | 候補外（メモリー不足） |
-
-Placement は `compute-01` と `compute-02` について、各候補の `allocation_request` と provider summary を返します。次に Scheduler が Nova 固有の条件を評価します。たとえば有効な `ServerGroupAntiAffinityFilter` があり、同じ server group の既存 VM が `compute-02` にあれば、`compute-02` を除外します。残った候補が複数なら、設定された weigher がホストの優先順位を決めます。
-
-応答の中心は次の 2 つです。
-
-- `allocation_requests`: 候補ごとに、後続の allocation 更新で使える provider と resource class・数量の組み合わせ。
-- `provider_summaries`: 候補に関係する provider の容量・使用量など。Nova Scheduler が候補を比較する材料になります。
-
-この例では Scheduler が `compute-01` を選んだとします。Scheduler は Placement の応答に含まれていた allocation request を使い、新しい instance consumer の allocation を `PUT /allocations/{consumer_uuid}` で claim します。次は Nova 2026.2 の ReportClient が使う microversion 1.36 に合わせた本文例です。
-
-```json
-{
-  "allocations": {
-    "11111111-1111-4111-8111-111111111111": {
-      "resources": {
-        "VCPU": 2,
-        "MEMORY_MB": 4096,
-        "DISK_GB": 20
-      }
-    }
-  },
-  "project_id": "44444444-4444-4444-8444-444444444444",
-  "user_id": "55555555-5555-4555-8555-555555555555",
-  "consumer_generation": null
-}
-```
-
-Nova 2026.2 は `GET /allocation_candidates` と claim の両方に microversion 1.36 を使うため、このリクエストに `consumer_type` は含めません。Placement API microversion 1.38 以降を使う一般的なクライアントでは `consumer_type` が必須で、新しい VM の consumer には `INSTANCE` を指定します。`consumer_generation: null` は、consumer がまだ存在しないことを前提に新規 allocation を作る指定です。既存 consumer の allocation を更新する場合は、先に読んだ generation を渡します。Placement はこの書き込み時に在庫の空きも確認するため、候補検索と確保の間に別の要求が資源を使って空きがなくなった場合は、`409 Conflict` を返します。候補検索の応答だけでは予約は成立しません。
-
-claim 成功後、Scheduler は選択 host と代替 host を conductor に返します。conductor は `nova-compute` に VM build を依頼します。build が失敗した場合は選択先の allocation を解放し、返された代替 host の claim と build を順に試します。
-
-allocation が作成・更新されると、その数量は provider の使用量に反映され、後続の候補検索で考慮されます。インスタンス削除や移動などで確保が不要になったときは、Nova が allocation を更新または削除します。Migration のように旧・新 consumer の割り当てを一緒に切り替える処理では、複数 consumer を扱う `POST /allocations` が利用できます。
-
 ## 同時更新と API microversion
 
 Provider の inventory や trait などの更新では `resource_provider_generation`、consumer の allocation 更新では `consumer_generation` が同時更新の検出に使われます。別の要求が先に状態を変更していた場合、Placement は競合として更新を拒否することがあります。クライアントは最新状態を読み直して処理を組み立て直します。
@@ -289,7 +241,6 @@ Placement API は `OpenStack-API-Version: placement X.Y` ヘッダーで microve
 - [Placement API reference](https://docs.openstack.org/api-ref/placement/)
 - [Provider trees（Placement 2026.2）](https://docs.openstack.org/placement/2026.2/user/provider-tree.html)
 - [Nova provider tree updates（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/reference/update-provider-tree.html)
-- [Scheduling（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/reference/scheduling.html)
 - [Compute scheduler と filters / weighers（Nova 2026.2）](https://docs.openstack.org/nova/2026.2/admin/scheduling.html)
 - [ResourceTracker（stable/2026.2）](https://github.com/openstack/nova/blob/stable/2026.2/nova/compute/resource_tracker.py)
 - [Nova Placement report client（stable/2026.2）](https://github.com/openstack/nova/blob/stable/2026.2/nova/scheduler/client/report.py)

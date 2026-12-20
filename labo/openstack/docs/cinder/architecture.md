@@ -65,7 +65,7 @@ NFS server もプライマリコンテナで動作します。volume file はホ
 
 ## 参考資料
 
-- [Cinder System Architecture](https://docs.openstack.org/cinder/latest/contributor/architecture.html)
+- [Cinder System Architecture（stable/2026.2 source）](https://opendev.org/openstack/cinder/src/branch/stable/2026.2/doc/source/contributor/architecture.rst)
 - [Block Storage service overview（Cinder 2026.2）](https://docs.openstack.org/cinder/2026.2/install/get-started-block-storage.html)
 - [Block Storage service configuration overview（Cinder 2026.2）](https://docs.openstack.org/cinder/2026.2/configuration/block-storage/block-storage-overview.html)
 - [Cinder NFS volume driver（Cinder 2026.2）](https://docs.openstack.org/cinder/2026.2/drivers.html)

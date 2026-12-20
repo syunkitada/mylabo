@@ -111,7 +111,7 @@ resize時は通常、ゲストOSに制御されたshutdownを行う時間を与�
 - [Nova 2026.2: Configuration options](https://docs.openstack.org/nova/2026.2/configuration/config.html)
 - [Nova 2026.2: Policies](https://docs.openstack.org/nova/2026.2/configuration/policy.html)
 - [Nova 2026.2: Cross-cell resize](https://docs.openstack.org/nova/2026.2/admin/configuration/cross-cell-resize.html)
-- [Nova: Resize and cold migrate internals](https://docs.openstack.org/nova/latest/contributor/resize-and-cold-migrate.html)
+- [Nova 2026.2: Resize and cold migrate internals source](https://opendev.org/openstack/nova/src/branch/stable/2026.2/doc/source/contributor/resize-and-cold-migrate.rst)
 - [NovaとNeutron、libvirt、QEMUの関係](./nova-neutron-libvirt-qemu.md)
 - [Nova視点のライブマイグレーション](./live-migration-openstack.md)
 - [libvirt/QEMU視点のライブマイグレーション](./live-migration-libvirt-qemu.md)
