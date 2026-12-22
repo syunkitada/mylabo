@@ -51,7 +51,7 @@ flowchart LR
 
 Neutron APIと`neutron-rpc-server`はプライマリの`openstack-2026-2`コンテナで動きます。APIはuWSGI上の`neutron.wsgi.api:application`としてポート9696で待ち受け、RPCにはRabbitMQ、管理情報にはMySQLの`neutron` databaseを使います。[`neutron.conf`](../../2026.2/opt/neutron/neutron.conf)、[`uwsgi.ini`](../../2026.2/opt/neutron/uwsgi.ini)、[`setup-neutron.sh`](../../2026.2/opt/scripts/setup-neutron.sh)
 
-ML2ではtype driverに`local`と`vxlan`、project networkの既定に`vxlan`、mechanism driverに`openvswitch`と`l2population`、extension driverに`port_security`を設定しています。VXLANのVNI範囲は1〜1000です。設定ファイルは旧名の`tenant_network_types`を使っており、Neutron 2026.2の設定資料では`project_network_types`が新しいオプション名として案内されています。[`ml2_conf.ini`](../../2026.2/opt/neutron/ml2_conf.ini) [ML2 configuration reference](https://docs.openstack.org/neutron/2026.2/configuration/ml2-conf.html)
+ML2ではtype driverに`local`と`vxlan`、project networkの既定に`vxlan`、mechanism driverに`openvswitch`と`l2population`、extension driverに`port_security`を設定しています。VXLANのVNI範囲は1〜1000です。`flat_networks = provider`も記載されていますが、`flat`が`type_drivers`に含まれていないためflat型ネットワークは有効ではありません。設定ファイルは旧名の`tenant_network_types`を使っており、Neutron 2026.2の設定資料では`project_network_types`が新しいオプション名として案内されています。[`ml2_conf.ini`](../../2026.2/opt/neutron/ml2_conf.ini) [ML2 configuration reference](https://docs.openstack.org/neutron/2026.2/configuration/ml2-conf.html)
 
 | ネットワーク | 設定と役割 |
 | --- | --- |
